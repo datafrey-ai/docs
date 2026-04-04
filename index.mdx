@@ -1,97 +1,61 @@
 ---
 title: "Introduction"
-description: "Welcome to the new home for your documentation"
+description: "DataFrey connects your databases to AI assistants via MCP. Install the CLI, connect your database once, and query it in natural language from Claude Code, Claude Desktop, or Cursor."
 ---
 
-## Setting up
+## What is DataFrey?
 
-Get your documentation site up and running in minutes.
+DataFrey is a CLI tool that sets up a secure [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for your databases. Once configured, any MCP-compatible AI assistant can read and query your database using natural language — without writing SQL yourself.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+```bash
+pip install datafrey
+datafrey login
+```
 
-## Make it yours
+The `login` command handles everything: authentication, database connection, and MCP registration in one guided flow.
 
-Design a docs site that looks great and empowers your users.
+## How it works
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<Steps>
+  <Step title="Connect your database">
+    Run `datafrey db connect`. The CLI generates the required setup SQL, walks you through running it in Snowflake, then collects and encrypts your credentials client-side before anything leaves your machine.
+  </Step>
+  <Step title="Configure your AI client">
+    Run `datafrey mcp setup`. DataFrey registers itself as an MCP server in Claude Code, Claude Desktop, or Cursor — no manual JSON editing needed.
+  </Step>
+  <Step title="Query in plain English">
+    Ask your AI assistant about your data. The MCP server translates your question to SQL, runs it against your database, and returns the results directly in the chat.
+  </Step>
+</Steps>
+
+## Security model
+
+**Credentials are encrypted before transmission.** The CLI encrypts your database credentials using AES-256-GCM with an RSA-OAEP-wrapped key fetched from the server. The server stores only the encrypted blob and can decrypt it only when executing a query — and only for your account, validated via your JWT identity.
+
+**Auth tokens live in your OS keychain.** DataFrey stores tokens in macOS Keychain, Linux Secret Service, or Windows Credential Manager. Nothing is written to disk in plaintext.
+
+**MCP authentication is automatic.** On first tool use, your AI client opens a browser window for OAuth. Subsequent requests use refreshed tokens in the background.
+
+## Supported databases
+
+| Database | Status |
+|----------|--------|
+| Snowflake | Available |
+| PostgreSQL | Coming soon |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install, connect Snowflake, and run your first query in under 10 minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Snowflake setup" icon="snowflake" href="/databases/snowflake">
+    Full Snowflake credential and permissions guide.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="MCP configuration" icon="plug" href="/mcp/setup">
+    Configure MCP for Claude Code, Claude Desktop, or Cursor.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="CLI reference" icon="terminal" href="/cli/reference">
+    All commands and flags.
   </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+</CardGroup>
