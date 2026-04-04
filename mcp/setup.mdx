@@ -1,0 +1,164 @@
+---
+title: "MCP Setup"
+description: "Register DataFrey as an MCP server in Claude Code, Claude Desktop, Cursor, or any other MCP-compatible client."
+---
+
+## Overview
+
+DataFrey exposes an MCP server at `https://mcp.datafrey.ai/mcp`. Once registered, your AI client can call two tools:
+
+- **`plan`** — translates a natural language question into a SQL query plan
+- **`run`** — executes the query and returns formatted results
+
+Authentication is handled automatically via OAuth on first use.
+
+## Setup command
+
+The easiest way to configure any supported client:
+
+```bash
+datafrey mcp setup
+```
+
+This opens an interactive menu to choose your client. DataFrey updates the config file automatically — no manual JSON editing needed.
+
+---
+
+## Claude Code
+
+DataFrey registers itself by running:
+
+```bash
+claude mcp add --transport http datafrey https://mcp.datafrey.ai/mcp
+```
+
+You can also run this manually if you prefer, or if `datafrey mcp setup` is unavailable.
+
+**Verify it's registered:**
+
+```bash
+claude mcp list
+```
+
+You should see `datafrey` in the list with the HTTP transport.
+
+**Use it:**
+
+Start Claude Code and ask about your data:
+
+```
+> What are the top 10 customers by revenue this quarter?
+```
+
+On first use, Claude Code will prompt you to authenticate with DataFrey via browser.
+
+---
+
+## Claude Desktop
+
+DataFrey patches your Claude Desktop config file:
+
+| Platform | Path |
+|----------|------|
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Linux | `~/.config/Claude/claude_desktop_config.json` |
+
+The entry added:
+
+```json
+{
+  "mcpServers": {
+    "datafrey": {
+      "url": "https://mcp.datafrey.ai/mcp"
+    }
+  }
+}
+```
+
+After running `datafrey mcp setup`, **restart Claude Desktop** for the change to take effect.
+
+**Verify:** Open Claude Desktop and start a new conversation. If DataFrey appears in the available tools (hammer icon), setup is complete. On first tool use, a browser window opens for OAuth authentication.
+
+---
+
+## Cursor
+
+DataFrey patches `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "datafrey": {
+      "url": "https://mcp.datafrey.ai/mcp"
+    }
+  }
+}
+```
+
+After running `datafrey mcp setup`, **restart Cursor** for the change to take effect.
+
+---
+
+## Other MCP clients
+
+For any other MCP-compatible client, select **Other** in `datafrey mcp setup`. DataFrey prints the config block to paste into your client's settings:
+
+```json
+{
+  "mcpServers": {
+    "datafrey": {
+      "url": "https://mcp.datafrey.ai/mcp"
+    }
+  }
+}
+```
+
+Consult your client's documentation for where this config lives.
+
+---
+
+## Re-running setup
+
+You can safely re-run `datafrey mcp setup` at any time. It will update an existing entry rather than creating a duplicate.
+
+---
+
+## Authentication flow
+
+DataFrey uses OAuth via WorkOS AuthKit. The flow:
+
+1. On first MCP tool call, the server responds with an auth URL.
+2. Your AI client displays the URL (or opens it automatically).
+3. You complete OAuth in the browser — this takes about 10 seconds.
+4. The client receives tokens and retries the tool call automatically.
+5. Tokens are refreshed in the background for subsequent calls.
+
+You typically authenticate once per session. If your session expires, you'll be prompted again.
+
+---
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="MCP tools don't appear in my client">
+    - Re-run `datafrey mcp setup` to ensure the config was written.
+    - Restart your AI client after setup.
+    - For Claude Code, run `claude mcp list` to confirm `datafrey` is registered.
+    - Check that `https://mcp.datafrey.ai/mcp` is reachable: `curl https://mcp.datafrey.ai/mcp`
+  </Accordion>
+  <Accordion title="Authentication loop — keeps asking me to log in">
+    This usually means the OAuth callback didn't complete. Make sure you completed the browser auth flow fully. If the issue persists, run `datafrey logout` followed by `datafrey login` to reset your tokens.
+  </Accordion>
+  <Accordion title="'No databases connected' error from MCP tool">
+    You need at least one database connected before the MCP tools can execute queries. Run:
+
+    ```bash
+    datafrey db list
+    ```
+
+    If the list is empty, run `datafrey db connect` to add a database.
+  </Accordion>
+  <Accordion title="Config file was already modified manually">
+    `datafrey mcp setup` merges its entry into the existing config rather than overwriting it. If your config file has syntax errors, the merge will fail. Fix the JSON manually first, then re-run setup.
+  </Accordion>
+</AccordionGroup>

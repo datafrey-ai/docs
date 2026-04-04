@@ -1,80 +1,213 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Install DataFrey, connect a Snowflake database, configure MCP, and run your first natural language query."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+- Python 3.13 or later
+- A Snowflake account with `ACCOUNTADMIN` or `SYSADMIN` role access (to create users and roles)
+- One of: Claude Code, Claude Desktop, or Cursor
 
-### Step 1: Set up your local environment
+## Step 1: Install the CLI
+
+<CodeGroup>
+
+```bash pip
+pip install datafrey
+```
+
+```bash uv
+uv tool install datafrey
+```
+
+</CodeGroup>
+
+Verify the install:
+
+```bash
+datafrey --version
+```
+
+## Step 2: Log in
+
+```bash
+datafrey login
+```
+
+This opens a browser window for OAuth authentication. After you authenticate, your tokens are stored in your OS keychain (macOS Keychain, Linux Secret Service, or Windows Credential Manager).
+
+`login` then offers to walk you through database connection and MCP setup — you can follow the prompts or run those steps separately at any time.
+
+<Tip>
+  To skip the browser and get a device code instead, run `datafrey login --no-browser`.
+</Tip>
+
+## Step 3: Connect your Snowflake database
+
+If you didn't connect a database during `login`, run:
+
+```bash
+datafrey db connect
+```
+
+The interactive flow has four stages:
+
+### 3a. Choose authentication method
+
+DataFrey supports two Snowflake auth methods:
+
+- **Programmatic Access Token (PAT)** — recommended for most accounts
+- **RSA Key Pair** — required if your Snowflake account enforces MFA
+
+### 3b. Provide database and warehouse names
+
+```
+To list your databases: SHOW DATABASES;
+Database name: MY_DATABASE
+
+To list your warehouses: SHOW WAREHOUSES;
+Warehouse name: COMPUTE_WH
+```
+
+### 3c. Run the setup SQL in Snowflake
+
+The CLI generates a SQL block tailored to your choices and displays it. Copy it and run it in your Snowflake worksheet (as `ACCOUNTADMIN` or `SYSADMIN`).
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="PAT setup SQL (example)">
+    ```sql
+    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
+
+    GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE DATAFREY_ROLE;
+    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    -- Existing objects
+    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    -- Future objects
+    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    CREATE USER IF NOT EXISTS DATAFREY_USER
+      DEFAULT_ROLE = DATAFREY_ROLE
+      DEFAULT_WAREHOUSE = COMPUTE_WH;
+    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
+
+    CREATE OR REPLACE NETWORK POLICY DATAFREY_NETWORK_POLICY
+      ALLOWED_IP_LIST = ('3.229.236.29');
+    ALTER USER DATAFREY_USER SET NETWORK_POLICY = DATAFREY_NETWORK_POLICY;
+
+    -- Run this last. Copy the token from the result — it won't be shown again.
+    ALTER USER DATAFREY_USER ADD PROGRAMMATIC ACCESS TOKEN DATAFREY_PAT
+      ROLE_RESTRICTION = 'DATAFREY_ROLE'
+      DAYS_TO_EXPIRY = 180;
+    ```
+
+    After running the last statement, copy the token value from the result. Snowflake shows it only once.
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+  <Accordion title="RSA Key Pair setup SQL (example)">
+    ```sql
+    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
+
+    GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE DATAFREY_ROLE;
+    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    -- Existing objects
+    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    -- Future objects
+    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+
+    CREATE USER IF NOT EXISTS DATAFREY_USER
+      DEFAULT_ROLE = DATAFREY_ROLE
+      DEFAULT_WAREHOUSE = COMPUTE_WH;
+    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
+    ```
+
+    Then assign your RSA public key to `DATAFREY_USER`:
+
+    ```sql
+    ALTER USER DATAFREY_USER SET RSA_PUBLIC_KEY='<your_public_key>';
+    ```
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+### 3d. Provide credentials
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+After confirming you've run the SQL, the CLI prompts for:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+| Prompt | Value |
+|--------|-------|
+| Access token (PAT only) | Paste the token from the last SQL result |
+| Account identifier | Run `SELECT CURRENT_ORGANIZATION_NAME() \|\| '-' \|\| CURRENT_ACCOUNT_NAME();` in Snowflake |
+| Username | `DATAFREY_USER` (default) |
+| Role | `DATAFREY_ROLE` (default) |
+| Connection name | A label for this connection (e.g. `myorg-db`) |
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+For RSA Key Pair auth, you'll also provide the path to your PEM private key file and an optional passphrase.
 
-### Step 3: Go live
+The CLI encrypts your credentials locally (AES-256-GCM + RSA-OAEP) before transmitting them. After submission, it tests the connection in the background and reports success or failure.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Step 4: Set up MCP
+
+```bash
+datafrey mcp setup
+```
+
+Choose your AI client from the menu:
+
+- **Claude Code** — DataFrey runs `claude mcp add` automatically
+- **Claude Desktop** — DataFrey patches `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `~/.config/Claude/claude_desktop_config.json` (Linux) and prompts you to restart the app
+- **Cursor** — DataFrey patches `~/.cursor/mcp.json` and prompts you to restart Cursor
+- **Other** — Displays the JSON config block to paste manually
+
+See [MCP Setup](/mcp/setup) for more detail on each client.
+
+## Step 5: Run your first query
+
+Open your AI assistant and ask something about your data.
+
+**Claude Code:**
+```
+> What tables are in my database?
+```
+
+**Claude Desktop or Cursor:**
+Start a new conversation and ask the same question. On first use, DataFrey opens a browser window for MCP authentication.
+
+The assistant calls DataFrey's `plan` tool to generate a query, then `run` to execute it, and returns the results inline.
+
+---
+
+## Verify everything is working
+
+```bash
+datafrey status
+```
+
+This shows your auth status and the number of connected databases.
+
+```bash
+datafrey doctor
+```
+
+`doctor` checks your environment, keyring access, authentication state, and API connectivity — useful for diagnosing any setup issues.
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Snowflake setup (detailed)" icon="snowflake" href="/databases/snowflake">
+    PAT vs. key pair auth, troubleshooting connection errors, adding multiple databases.
+  </Card>
+  <Card title="MCP configuration" icon="plug" href="/mcp/setup">
+    Manual config, multiple clients, re-running setup.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
