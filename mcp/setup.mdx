@@ -26,6 +26,21 @@ This opens an interactive menu to choose your client. DataFrey updates the confi
 
 ## Claude Code
 
+There are two ways to set up DataFrey in Claude Code:
+
+**Option A — Claude Code plugin (recommended)**
+
+Install the plugin directly from the DataFrey marketplace:
+
+```bash
+claude plugin marketplace add datafrey-ai/datafrey
+claude plugin install datafrey@datafrey
+```
+
+This installs the MCP server config and the `/datafrey:db` skill in one step. See the [Claude Code Plugin](/plugins/claude-code) page for details.
+
+**Option B — CLI setup**
+
 DataFrey registers itself by running:
 
 ```bash
@@ -48,6 +63,12 @@ Start Claude Code and ask about your data:
 
 ```
 > What are the top 10 customers by revenue this quarter?
+```
+
+Or use the `/datafrey:db` skill (available after plugin install):
+
+```
+/datafrey:db What are the top 10 customers by revenue this quarter?
 ```
 
 On first use, Claude Code will prompt you to authenticate with DataFrey via browser.

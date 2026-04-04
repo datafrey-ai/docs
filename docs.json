@@ -33,6 +33,12 @@
             ]
           },
           {
+            "group": "Plugins",
+            "pages": [
+              "plugins/claude-code"
+            ]
+          },
+          {
             "group": "Reference",
             "pages": [
               "cli/reference"
