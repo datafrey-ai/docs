@@ -1,0 +1,83 @@
+---
+title: "Planning Skill"
+description: "How DataFrey automatically generates verified query plans for complex natural language questions."
+---
+
+When you ask a question with `/datafrey:db`, DataFrey decides whether to write SQL directly or go through a planning step first. The planning skill handles questions where the right query isn't immediately obvious.
+
+## How it works
+
+<Steps>
+  <Step title="Question received">
+    You run `/datafrey:db` with a natural language question.
+  </Step>
+  <Step title="Complexity assessment">
+    DataFrey evaluates whether the SQL is straightforward or requires planning. Simple questions (e.g. `list all tables`, `count rows in orders`) run directly. Complex or ambiguous questions (e.g. `show me revenue by region last quarter`) go through the planning step.
+  </Step>
+  <Step title="Plan generated">
+    The `plan` tool reads the [database index](/features/indexing) to understand your schema and data, then produces a query plan — a description of what to query and how.
+  </Step>
+  <Step title="Query executed">
+    The `run` tool executes the SQL derived from the plan and returns results.
+  </Step>
+</Steps>
+
+The planning step happens automatically — you don't need to invoke it separately.
+
+## Requirements
+
+Planning requires the database index to be built. If you haven't indexed your database yet:
+
+```bash
+datafrey index sync
+```
+
+See [Database Index](/features/indexing) for details on building and maintaining the index.
+
+## Examples
+
+**Simple — runs directly (no planning step):**
+
+```
+/datafrey:db list all tables
+/datafrey:db count rows in the orders table
+/datafrey:db describe the users table
+```
+
+**Complex — goes through planning:**
+
+```
+/datafrey:db show me top 10 customers by revenue last quarter
+/datafrey:db which products have declining sales month over month
+/datafrey:db how many new users signed up this week vs last week
+```
+
+The distinction is made automatically. If DataFrey is unsure, it plans rather than guessing.
+
+## What Claude Code shows you
+
+When planning runs, Claude Code shows:
+
+1. The plan — a description of the intended query
+2. The SQL it will execute
+3. The results, formatted as a table
+
+For simple queries, only the SQL and results are shown.
+
+<Tip>
+  If a plan produces unexpected SQL, you can ask Claude Code to revise it in natural language before running: "actually, filter by active users only".
+</Tip>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Planning fails with an index error">
+    Run `datafrey index sync` to build or refresh the index, then retry your query.
+  </Accordion>
+  <Accordion title="Plan runs but returns wrong results">
+    Check `datafrey index status` — if the index is stale, re-run `datafrey index sync`. Schema changes after the last sync won't be reflected in plans.
+  </Accordion>
+  <Accordion title="Planning is slow">
+    Planning takes longer on databases with many tables and columns. If it times out, check your connection with `datafrey doctor` and retry.
+  </Accordion>
+</AccordionGroup>

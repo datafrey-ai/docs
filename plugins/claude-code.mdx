@@ -1,0 +1,84 @@
+---
+title: "Claude Code Plugin"
+description: "Install DataFrey as a Claude Code plugin from the marketplace to get MCP access and the /db skill in one command."
+---
+
+## Overview
+
+The DataFrey Claude Code plugin bundles two things into a single install:
+
+- **MCP server** — connects Claude Code to `https://mcp.datafrey.ai/mcp`
+- **`/datafrey:db` skill** — lets you run natural language queries with a slash command
+
+This is the recommended way to use DataFrey in Claude Code. If you prefer to configure MCP manually, see [MCP Setup](/mcp/setup).
+
+## Installation
+
+Run these two commands in your terminal:
+
+```bash
+claude plugin marketplace add datafrey-ai/datafrey
+claude plugin install datafrey@datafrey
+```
+
+The first command registers the DataFrey marketplace source. The second installs the plugin from it.
+
+## Usage
+
+After installing, use `/datafrey:db` in Claude Code to query your connected databases:
+
+```
+/datafrey:db show me top 10 customers by revenue
+/datafrey:db how many orders were placed last month
+/datafrey:db list all tables
+/datafrey:db what's the schema of the orders table
+```
+
+Claude Code shows the SQL before executing it and asks for confirmation on any destructive-looking queries.
+
+For complex or ambiguous questions, the skill automatically uses the [planning skill](/features/planning) before running SQL — it generates a verified query plan based on your database index. Simple queries run directly without a planning step.
+
+<Tip>
+  For planning to work, build the database index first: `datafrey index sync`. See [Database Index](/features/indexing) for details.
+</Tip>
+
+<Tip>
+  For a shorter `/db` alias, copy the skill file into your project's `.claude/skills/db/SKILL.md`. The plugin namespace `/datafrey:db` is always available regardless.
+</Tip>
+
+## Prerequisites
+
+You need a DataFrey account with at least one connected database. If you haven't set that up yet:
+
+```bash
+pip install datafrey
+datafrey login
+```
+
+`datafrey login` walks you through creating an account, connecting a database, and (optionally) configuring MCP — all in one flow. See the [Quickstart](/quickstart) for the full walkthrough.
+
+## Authentication
+
+No separate login step is needed for the plugin. On first use of `/datafrey:db`, Claude Code opens your browser for OAuth authentication via WorkOS. After you complete it, tokens are refreshed automatically in the background.
+
+If you're ever prompted again, your session has expired. Complete the browser flow and the request retries automatically.
+
+## What the plugin contains
+
+The plugin lives at `plugins/claude-code/` in the [datafrey GitHub repo](https://github.com/datafrey-ai/datafrey):
+
+| File | Purpose |
+|------|---------|
+| `.claude-plugin/plugin.json` | Plugin metadata |
+| `.mcp.json` | MCP server config (`https://mcp.datafrey.ai/mcp`) |
+| `skills/db/SKILL.md` | The `/datafrey:db` skill definition |
+
+## Using DataFrey in other AI clients
+
+This plugin is Claude Code-specific. For Claude Desktop, Cursor, or any other MCP-compatible client, use:
+
+```bash
+datafrey mcp setup
+```
+
+See [MCP Setup](/mcp/setup) for per-client instructions.

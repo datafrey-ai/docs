@@ -32,6 +32,19 @@
             ]
           },
           {
+            "group": "Features",
+            "pages": [
+              "features/indexing",
+              "features/planning"
+            ]
+          },
+          {
+            "group": "Plugins",
+            "pages": [
+              "plugins/claude-code"
+            ]
+          },
+          {
             "group": "Reference",
             "pages": [
               "cli/reference"

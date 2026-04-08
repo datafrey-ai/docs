@@ -124,6 +124,47 @@ Interactive — shows your databases and asks which to remove. Deletes the conne
 
 ---
 
+## `datafrey index`
+
+Manage the database index used by the planning skill.
+
+### `datafrey index sync`
+
+Build or refresh the index for your connected database.
+
+```bash
+datafrey index sync
+```
+
+The job runs in the background. The CLI returns immediately. Use `datafrey index status` to check when it completes.
+
+Run this after onboarding and whenever your schema changes. Planning is unavailable until the index is built. See [Database Index](/features/indexing) for details.
+
+---
+
+### `datafrey index status`
+
+Show the current index state.
+
+```bash
+datafrey index status [OPTIONS]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--json` | Output as JSON |
+
+**Example output:**
+
+```
+Index status
+  Last synced:  2026-04-08 14:32 UTC
+  Tables:       24
+  Columns:      187
+```
+
+---
+
 ## `datafrey mcp`
 
 Manage MCP server configuration.

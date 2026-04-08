@@ -158,6 +158,17 @@ The CLI encrypts your credentials locally (AES-256-GCM + RSA-OAEP) before transm
 
 ## Step 4: Set up MCP
 
+**If you're using Claude Code**, the fastest path is the plugin:
+
+```bash
+claude plugin marketplace add datafrey-ai/datafrey
+claude plugin install datafrey@datafrey
+```
+
+This sets up MCP and installs the `/datafrey:db` skill in one step. See [Claude Code Plugin](/plugins/claude-code) for details.
+
+**For Claude Desktop, Cursor, or other clients**, run:
+
 ```bash
 datafrey mcp setup
 ```
@@ -171,7 +182,17 @@ Choose your AI client from the menu:
 
 See [MCP Setup](/mcp/setup) for more detail on each client.
 
-## Step 5: Run your first query
+## Step 5: Build the database index
+
+```bash
+datafrey index sync
+```
+
+This builds an index of your connected database used by the planning skill. The job runs in the background — check progress with `datafrey index status`. **Run this after onboarding and whenever your schema changes.**
+
+Without an index, planning is unavailable and complex queries may produce less accurate results. See [Database Index](/features/indexing) for details.
+
+## Step 6: Run your first query
 
 Open your AI assistant and ask something about your data.
 
@@ -209,5 +230,11 @@ datafrey doctor
   </Card>
   <Card title="MCP configuration" icon="plug" href="/mcp/setup">
     Manual config, multiple clients, re-running setup.
+  </Card>
+  <Card title="Database index" icon="database" href="/features/indexing">
+    How to build and refresh the index for accurate planning.
+  </Card>
+  <Card title="Planning skill" icon="wand-magic-sparkles" href="/features/planning">
+    How DataFrey automatically plans complex queries.
   </Card>
 </CardGroup>
