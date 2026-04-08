@@ -34,7 +34,13 @@ After installing, use `/datafrey:db` in Claude Code to query your connected data
 /datafrey:db what's the schema of the orders table
 ```
 
-Claude Code will show the SQL it plans to run before executing it, and ask for confirmation on any destructive-looking queries.
+Claude Code shows the SQL before executing it and asks for confirmation on any destructive-looking queries.
+
+For complex or ambiguous questions, the skill automatically uses the [planning skill](/features/planning) before running SQL — it generates a verified query plan based on your database index. Simple queries run directly without a planning step.
+
+<Tip>
+  For planning to work, build the database index first: `datafrey index sync`. See [Database Index](/features/indexing) for details.
+</Tip>
 
 <Tip>
   For a shorter `/db` alias, copy the skill file into your project's `.claude/skills/db/SKILL.md`. The plugin namespace `/datafrey:db` is always available regardless.
