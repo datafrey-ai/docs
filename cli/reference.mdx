@@ -28,7 +28,7 @@ datafrey login [OPTIONS]
 1. Runs the OAuth device flow (WorkOS). Opens a browser by default.
 2. Stores access and refresh tokens in your OS keychain.
 3. If no database is connected yet, prompts you to run `db connect`.
-4. Optionally runs `mcp setup` to register DataFrey with your AI client.
+4. Optionally runs `client` to configure your AI client.
 
 ---
 
@@ -165,16 +165,12 @@ Index status
 
 ---
 
-## `datafrey mcp`
+## `datafrey client`
 
-Manage MCP server configuration.
-
-### `datafrey mcp setup`
-
-Register DataFrey as an MCP server in your AI client.
+Configure an AI client to use Datafrey.
 
 ```bash
-datafrey mcp setup
+datafrey client
 ```
 
 Supported clients (interactive menu):

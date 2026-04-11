@@ -17,7 +17,7 @@ Authentication is handled automatically via OAuth on first use.
 The easiest way to configure any supported client:
 
 ```bash
-datafrey mcp setup
+datafrey client
 ```
 
 This opens an interactive menu to choose your client. DataFrey updates the config file automatically — no manual JSON editing needed.
@@ -47,7 +47,7 @@ DataFrey registers itself by running:
 claude mcp add --transport http datafrey https://mcp.datafrey.ai/mcp
 ```
 
-You can also run this manually if you prefer, or if `datafrey mcp setup` is unavailable.
+You can also run this manually if you prefer, or if `datafrey client` is unavailable.
 
 **Verify it's registered:**
 
@@ -96,7 +96,7 @@ The entry added:
 }
 ```
 
-After running `datafrey mcp setup`, **restart Claude Desktop** for the change to take effect.
+After running `datafrey client`, **restart Claude Desktop** for the change to take effect.
 
 **Verify:** Open Claude Desktop and start a new conversation. If DataFrey appears in the available tools (hammer icon), setup is complete. On first tool use, a browser window opens for OAuth authentication.
 
@@ -116,13 +116,13 @@ DataFrey patches `~/.cursor/mcp.json`:
 }
 ```
 
-After running `datafrey mcp setup`, **restart Cursor** for the change to take effect.
+After running `datafrey client`, **restart Cursor** for the change to take effect.
 
 ---
 
 ## Other MCP clients
 
-For any other MCP-compatible client, select **Other** in `datafrey mcp setup`. DataFrey prints the config block to paste into your client's settings:
+For any other MCP-compatible client, select **Other** in `datafrey client`. DataFrey prints the config block to paste into your client's settings:
 
 ```json
 {
@@ -140,7 +140,7 @@ Consult your client's documentation for where this config lives.
 
 ## Re-running setup
 
-You can safely re-run `datafrey mcp setup` at any time. It will update an existing entry rather than creating a duplicate.
+You can safely re-run `datafrey client` at any time. It will update an existing entry rather than creating a duplicate.
 
 ---
 
@@ -162,7 +162,7 @@ You typically authenticate once per session. If your session expires, you'll be 
 
 <AccordionGroup>
   <Accordion title="MCP tools don't appear in my client">
-    - Re-run `datafrey mcp setup` to ensure the config was written.
+    - Re-run `datafrey client` to ensure the config was written.
     - Restart your AI client after setup.
     - For Claude Code, run `claude mcp list` to confirm `datafrey` is registered.
     - Check that `https://mcp.datafrey.ai/mcp` is reachable: `curl https://mcp.datafrey.ai/mcp`
@@ -180,6 +180,6 @@ You typically authenticate once per session. If your session expires, you'll be 
     If the list is empty, run `datafrey db connect` to add a database.
   </Accordion>
   <Accordion title="Config file was already modified manually">
-    `datafrey mcp setup` merges its entry into the existing config rather than overwriting it. If your config file has syntax errors, the merge will fail. Fix the JSON manually first, then re-run setup.
+    `datafrey client` merges its entry into the existing config rather than overwriting it. If your config file has syntax errors, the merge will fail. Fix the JSON manually first, then re-run setup.
   </Accordion>
 </AccordionGroup>

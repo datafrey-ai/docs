@@ -20,33 +20,23 @@
             ]
           },
           {
-            "group": "Databases",
+            "group": "Database Setup",
             "pages": [
-              "databases/snowflake"
+              "databases/snowflake",
+              "security"
             ]
           },
           {
-            "group": "MCP Setup",
+            "group": "AI Client Setup",
             "pages": [
-              "mcp/setup"
-            ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "features/indexing",
-              "features/planning"
-            ]
-          },
-          {
-            "group": "Plugins",
-            "pages": [
-              "plugins/claude-code"
+              "setup/claude-code",
+              "setup/other-clients"
             ]
           },
           {
             "group": "Reference",
             "pages": [
+              "features/how-it-works",
               "cli/reference"
             ]
           }
