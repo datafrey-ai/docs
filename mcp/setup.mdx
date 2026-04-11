@@ -1,6 +1,6 @@
 ---
 title: "MCP Setup"
-description: "Register DataFrey as an MCP server in Claude Code, Claude Desktop, Cursor, or any other MCP-compatible client."
+description: "Register DataFrey as an MCP server in Claude Code, Cursor, or any other MCP-compatible client."
 ---
 
 ## Overview
@@ -72,33 +72,6 @@ Or use the `/datafrey:db` skill (available after plugin install):
 ```
 
 On first use, Claude Code will prompt you to authenticate with DataFrey via browser.
-
----
-
-## Claude Desktop
-
-DataFrey patches your Claude Desktop config file:
-
-| Platform | Path |
-|----------|------|
-| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-| Linux | `~/.config/Claude/claude_desktop_config.json` |
-
-The entry added:
-
-```json
-{
-  "mcpServers": {
-    "datafrey": {
-      "url": "https://mcp.datafrey.ai/mcp"
-    }
-  }
-}
-```
-
-After running `datafrey client`, **restart Claude Desktop** for the change to take effect.
-
-**Verify:** Open Claude Desktop and start a new conversation. If DataFrey appears in the available tools (hammer icon), setup is complete. On first tool use, a browser window opens for OAuth authentication.
 
 ---
 

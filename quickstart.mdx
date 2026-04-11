@@ -7,7 +7,7 @@ description: "Install DataFrey, connect a Snowflake database, configure MCP, and
 
 - Python 3.13 or later
 - A Snowflake account with `ACCOUNTADMIN` or `SYSADMIN` role access (to create users and roles)
-- One of: Claude Code, Claude Desktop, or Cursor
+- One of: Claude Code or Cursor
 
 ## Step 1: Install the CLI
 
@@ -133,7 +133,7 @@ claude plugin install datafrey@datafrey
 
 This sets up MCP and installs the `/datafrey:db` skill in one step. See [Claude Code Plugin](/plugins/claude-code) for details.
 
-**For Claude Desktop, Cursor, or other clients**, run:
+**For Cursor or other clients**, run:
 
 ```bash
 datafrey client
@@ -142,9 +142,8 @@ datafrey client
 Choose your AI client from the menu:
 
 - **Claude Code** — DataFrey runs `claude mcp add` automatically
-- **Claude Desktop** — DataFrey patches `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `~/.config/Claude/claude_desktop_config.json` (Linux) and prompts you to restart the app
 - **Cursor** — DataFrey patches `~/.cursor/mcp.json` and prompts you to restart Cursor
-- **Other** — Displays the JSON config block to paste manually
+- **Custom** — Displays the JSON config block to paste manually
 
 See [Client Setup](/mcp/setup) for more detail on each client.
 
@@ -167,7 +166,7 @@ Open your AI assistant and ask something about your data.
 > What tables are in my database?
 ```
 
-**Claude Desktop or Cursor:**
+**Cursor:**
 Start a new conversation and ask the same question. On first use, DataFrey opens a browser window for MCP authentication.
 
 The assistant calls DataFrey's `plan` tool to generate a query, then `run` to execute it, and returns the results inline.
