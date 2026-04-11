@@ -170,13 +170,16 @@ Index status
 Configure an AI client to use Datafrey.
 
 ```bash
-datafrey client
+datafrey client              # interactive menu
+datafrey client claude       # Claude Code directly
+datafrey client cursor       # Cursor directly
+datafrey client mcp          # print MCP config block
 ```
 
-Supported clients (interactive menu):
+Supported clients:
 - **Claude Code** — runs `claude mcp add --transport http datafrey https://mcp.datafrey.ai/mcp`
 - **Cursor** — patches `~/.cursor/mcp.json`
-- **Custom** — prints the JSON block to paste manually
+- **MCP (Custom)** — prints the JSON block to paste manually
 
 Safe to re-run — updates existing entries rather than adding duplicates.
 
