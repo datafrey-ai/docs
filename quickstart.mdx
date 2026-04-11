@@ -55,10 +55,7 @@ The interactive flow has four stages:
 
 ### 3a. Choose authentication method
 
-DataFrey supports two Snowflake auth methods:
-
-- **Programmatic Access Token (PAT)** — recommended for most accounts
-- **RSA Key Pair** — required if your Snowflake account enforces MFA
+DataFrey currently supports **Programmatic Access Token (PAT)** for Snowflake authentication.
 
 ### 3b. Provide database and warehouse names
 
@@ -109,35 +106,6 @@ The CLI generates a SQL block tailored to your choices and displays it. Copy it 
 
     After running the last statement, copy the token value from the result. Snowflake shows it only once.
   </Accordion>
-  <Accordion title="RSA Key Pair setup SQL (example)">
-    ```sql
-    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
-
-    GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE DATAFREY_ROLE;
-    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Existing objects
-    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Future objects
-    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    CREATE USER IF NOT EXISTS DATAFREY_USER
-      DEFAULT_ROLE = DATAFREY_ROLE
-      DEFAULT_WAREHOUSE = COMPUTE_WH;
-    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
-    ```
-
-    Then assign your RSA public key to `DATAFREY_USER`:
-
-    ```sql
-    ALTER USER DATAFREY_USER SET RSA_PUBLIC_KEY='<your_public_key>';
-    ```
-  </Accordion>
 </AccordionGroup>
 
 ### 3d. Provide credentials
@@ -151,8 +119,6 @@ After confirming you've run the SQL, the CLI prompts for:
 | Username | `DATAFREY_USER` (default) |
 | Role | `DATAFREY_ROLE` (default) |
 | Connection name | A label for this connection (e.g. `myorg-db`) |
-
-For RSA Key Pair auth, you'll also provide the path to your PEM private key file and an optional passphrase.
 
 The CLI encrypts your credentials locally (AES-256-GCM + RSA-OAEP) before transmitting them. After submission, it tests the connection in the background and reports success or failure.
 
@@ -226,7 +192,7 @@ datafrey doctor
 
 <CardGroup cols={2}>
   <Card title="Snowflake setup (detailed)" icon="snowflake" href="/databases/snowflake">
-    PAT vs. key pair auth, troubleshooting connection errors, adding multiple databases.
+    PAT setup, required permissions, troubleshooting connection errors, adding multiple databases.
   </Card>
   <Card title="MCP configuration" icon="plug" href="/mcp/setup">
     Manual config, multiple clients, re-running setup.

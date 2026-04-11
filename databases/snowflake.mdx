@@ -1,6 +1,6 @@
 ---
 title: "Snowflake"
-description: "Connect a Snowflake database to DataFrey. Covers PAT and RSA Key Pair authentication, required permissions, and troubleshooting."
+description: "Connect a Snowflake database to DataFrey. Covers PAT authentication, required permissions, and troubleshooting."
 ---
 
 ## Overview
@@ -11,15 +11,7 @@ DataFrey creates a dedicated read-only Snowflake user (`DATAFREY_USER`) and role
 
 ### Programmatic Access Token (PAT)
 
-Recommended for most Snowflake accounts. PATs are long-lived tokens scoped to a specific role. DataFrey restricts the token to `DATAFREY_ROLE` and sets a 180-day expiry.
-
-**Use PAT when:** Your Snowflake account does not enforce MFA for service users, or you can exempt the service user from MFA.
-
-### RSA Key Pair
-
-Required when your Snowflake account enforces MFA organization-wide and you cannot exempt the service user. You generate an RSA key pair, register the public key with Snowflake, and provide the private key to DataFrey.
-
-**Use RSA Key Pair when:** PAT auth fails with an MFA-related error.
+DataFrey uses PATs for Snowflake authentication. PATs are long-lived tokens scoped to a specific role. DataFrey restricts the token to `DATAFREY_ROLE` and sets a 180-day expiry.
 
 ---
 
@@ -33,15 +25,7 @@ datafrey db connect
 
 Select **Snowflake** when prompted for a provider.
 
-### 2. Choose auth method
-
-```
-Authentication method:
-  > Programmatic Access Token (PAT)
-    RSA Key Pair
-```
-
-### 3. Enter database and warehouse names
+### 2. Enter database and warehouse names
 
 ```
 To list your databases: SHOW DATABASES;
@@ -53,117 +37,59 @@ Warehouse name: COMPUTE_WH
 
 The warehouse you choose executes all AI-generated queries. Pick one sized for your expected workload.
 
-### 4. Run the setup SQL
+### 3. Run the setup SQL
 
 The CLI generates and displays a SQL block. Copy it and run it in Snowflake as `ACCOUNTADMIN` or `SYSADMIN`.
 
-<Tabs>
-  <Tab title="PAT">
-    ```sql
-    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
+```sql
+CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
 
-    GRANT USAGE ON WAREHOUSE MY_WAREHOUSE TO ROLE DATAFREY_ROLE;
-    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+GRANT USAGE ON WAREHOUSE MY_WAREHOUSE TO ROLE DATAFREY_ROLE;
+GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
 
-    -- Existing objects
-    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+-- Existing objects
+GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
 
-    -- Future objects (auto-granted as new schemas/tables/views are created)
-    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+-- Future objects (auto-granted as new schemas/tables/views are created)
+GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
+GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
 
-    CREATE USER IF NOT EXISTS DATAFREY_USER
-      DEFAULT_ROLE = DATAFREY_ROLE
-      DEFAULT_WAREHOUSE = MY_WAREHOUSE;
-    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
+CREATE USER IF NOT EXISTS DATAFREY_USER
+  DEFAULT_ROLE = DATAFREY_ROLE
+  DEFAULT_WAREHOUSE = MY_WAREHOUSE;
+GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
 
-    -- Network policy: restricts DATAFREY_USER to DataFrey's egress IP
-    CREATE OR REPLACE NETWORK POLICY DATAFREY_NETWORK_POLICY
-      ALLOWED_IP_LIST = ('3.229.236.29');
-    ALTER USER DATAFREY_USER SET NETWORK_POLICY = DATAFREY_NETWORK_POLICY;
+-- Network policy: restricts DATAFREY_USER to DataFrey's egress IP
+CREATE OR REPLACE NETWORK POLICY DATAFREY_NETWORK_POLICY
+  ALLOWED_IP_LIST = ('3.229.236.29');
+ALTER USER DATAFREY_USER SET NETWORK_POLICY = DATAFREY_NETWORK_POLICY;
 
-    -- Run this last. Copy the token from the result — Snowflake shows it only once.
-    ALTER USER DATAFREY_USER ADD PROGRAMMATIC ACCESS TOKEN DATAFREY_PAT
-      ROLE_RESTRICTION = 'DATAFREY_ROLE'
-      DAYS_TO_EXPIRY = 180;
-    ```
+-- Run this last. Copy the token from the result — Snowflake shows it only once.
+ALTER USER DATAFREY_USER ADD PROGRAMMATIC ACCESS TOKEN DATAFREY_PAT
+  ROLE_RESTRICTION = 'DATAFREY_ROLE'
+  DAYS_TO_EXPIRY = 180;
+```
 
-    <Warning>
-      The `ALTER USER ... ADD PROGRAMMATIC ACCESS TOKEN` statement returns the token in the query result. Copy it immediately — Snowflake will not show it again.
-    </Warning>
-  </Tab>
-  <Tab title="RSA Key Pair">
-    ```sql
-    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
+<Warning>
+  The `ALTER USER ... ADD PROGRAMMATIC ACCESS TOKEN` statement returns the token in the query result. Copy it immediately — Snowflake will not show it again.
+</Warning>
 
-    GRANT USAGE ON WAREHOUSE MY_WAREHOUSE TO ROLE DATAFREY_ROLE;
-    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Existing objects
-    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Future objects
-    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    CREATE USER IF NOT EXISTS DATAFREY_USER
-      DEFAULT_ROLE = DATAFREY_ROLE
-      DEFAULT_WAREHOUSE = MY_WAREHOUSE;
-    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
-    ```
-
-    Then generate an RSA key pair locally if you don't already have one:
-
-    ```bash
-    # Generate private key (encrypted with passphrase)
-    openssl genrsa 2048 | openssl pkcs8 -topk8 -v2 aes256 -out datafrey_rsa_key.p8
-
-    # Extract public key
-    openssl rsa -in datafrey_rsa_key.p8 -pubout -out datafrey_rsa_key.pub
-    ```
-
-    Register the public key with `DATAFREY_USER` in Snowflake:
-
-    ```sql
-    -- Paste the contents of datafrey_rsa_key.pub, stripping the header/footer lines
-    ALTER USER DATAFREY_USER SET RSA_PUBLIC_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ...';
-    ```
-  </Tab>
-</Tabs>
-
-### 5. Provide credentials
+### 4. Provide credentials
 
 After confirming you ran the SQL, the CLI collects:
 
-<Tabs>
-  <Tab title="PAT">
-    | Prompt | Notes |
-    |--------|-------|
-    | **Access token** | Paste the PAT from the last SQL result |
-    | **Account identifier** | `orgname-accountname` format. Run `SELECT CURRENT_ORGANIZATION_NAME() \|\| '-' \|\| CURRENT_ACCOUNT_NAME();` to get it |
-    | **Username** | Default: `DATAFREY_USER` |
-    | **Role** | Default: `DATAFREY_ROLE` |
-    | **Connection name** | A display label (e.g. `acme-analytics`) |
-  </Tab>
-  <Tab title="RSA Key Pair">
-    | Prompt | Notes |
-    |--------|-------|
-    | **Account identifier** | `orgname-accountname` format. Run `SELECT CURRENT_ORGANIZATION_NAME() \|\| '-' \|\| CURRENT_ACCOUNT_NAME();` to get it |
-    | **Username** | Default: `DATAFREY_USER` |
-    | **Role** | Default: `DATAFREY_ROLE` |
-    | **Connection name** | A display label (e.g. `acme-analytics`) |
-    | **Path to PEM private key** | Absolute path to your `.p8` file, e.g. `/home/user/.ssh/datafrey_rsa_key.p8` |
-    | **Key passphrase** | Leave empty if the key is unencrypted |
-  </Tab>
-</Tabs>
+| Prompt | Notes |
+|--------|-------|
+| **Access token** | Paste the PAT from the last SQL result |
+| **Account identifier** | `orgname-accountname` format. Run `SELECT CURRENT_ORGANIZATION_NAME() \|\| '-' \|\| CURRENT_ACCOUNT_NAME();` to get it |
+| **Username** | Default: `DATAFREY_USER` |
+| **Role** | Default: `DATAFREY_ROLE` |
+| **Connection name** | A display label (e.g. `acme-analytics`) |
 
-### 6. Verify the connection
+### 5. Verify the connection
 
 After submission, DataFrey tests the connection in the background. You can monitor the status:
 
@@ -206,9 +132,8 @@ datafrey db drop
 
 <AccordionGroup>
   <Accordion title="Connection test fails with authentication error">
-    - For PAT: verify you copied the full token from the Snowflake result. Tokens are shown only once.
-    - For PAT: check that the network policy allows `3.229.236.29`. Run `SHOW NETWORK POLICIES;` and verify the `DATAFREY_NETWORK_POLICY` is applied to `DATAFREY_USER`.
-    - For RSA Key Pair: confirm the public key registered in Snowflake matches the private key you provided. Re-run `DESCRIBE USER DATAFREY_USER;` and check `RSA_PUBLIC_KEY_FP`.
+    - Verify you copied the full token from the Snowflake result. Tokens are shown only once.
+    - Check that the network policy allows `3.229.236.29`. Run `SHOW NETWORK POLICIES;` and verify the `DATAFREY_NETWORK_POLICY` is applied to `DATAFREY_USER`.
   </Accordion>
   <Accordion title="'Object does not exist' or permission errors">
     Verify all GRANT statements ran successfully. The CLI generates grants for both existing and future objects — both are required. Re-run the setup SQL as `ACCOUNTADMIN` to be sure.
