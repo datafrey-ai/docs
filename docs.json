@@ -37,7 +37,8 @@
             "group": "Reference",
             "pages": [
               "features/how-it-works",
-              "cli/reference"
+              "cli/reference",
+              "reference/limits"
             ]
           }
         ]

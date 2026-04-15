@@ -1,0 +1,136 @@
+---
+title: "Limits & Prerequisites"
+description: "System requirements and built-in limits for DataFrey — index size, query execution, API rate, and LLM token budgets."
+---
+
+All daily limits reset at midnight UTC.
+
+<CardGroup cols={2}>
+  <Card title="50 plan calls / day" icon="wand-magic-sparkles">
+    The `plan` tool. Direct SQL execution (`run`) is counted separately.
+  </Card>
+  <Card title="500,000 tokens / day" icon="coins">
+    LLM token budget for planning. Consumption scales with query complexity and schema size.
+  </Card>
+  <Card title="500 tables · 3,000 columns" icon="database">
+    Hard limit per database connection. Scope the connection to a specific schema to stay under it.
+  </Card>
+  <Card title="300 rows per query" icon="table">
+    Rows returned to your AI client. The Snowflake query runs in full; DataFrey caps what it sends back.
+  </Card>
+</CardGroup>
+
+## Planning & indexing
+
+Planning requires a built index — run `datafrey index` after connecting your database.
+
+| Constraint | Value |
+|------------|-------|
+| Max tables indexed per connection | 500 |
+| Max columns indexed (total) | 3,000 |
+| Daily plan requests | 50 |
+| Daily reindex requests | 3 |
+| Daily LLM token budget | 500,000 tokens |
+| Per-plan token limit | 100,000 tokens |
+| Per-table index timeout | 60 s |
+| Total reindex timeout | 14 min |
+
+Unused token budget doesn't roll over.
+
+<Tip>
+  If your schema exceeds the table or column limit, connect to a specific schema instead of the whole
+  database — you can scope the connection during `datafrey db connect`.
+</Tip>
+
+<Tip>
+  Direct `run` calls (SQL execution without planning) don't consume any token budget.
+</Tip>
+
+## Query execution
+
+| Constraint | Value |
+|------------|-------|
+| Max rows returned | 300 |
+| Statement timeout | 30 s |
+| Max query length | 10,000 characters |
+| Daily run requests | 500 |
+
+<Tip>
+  The 300-row cap applies to what DataFrey returns to your AI client — the query itself runs in full
+  in Snowflake. Query directly in Snowflake if you need the complete result set.
+</Tip>
+
+## Database connection
+
+Only Snowflake is supported today. More databases are coming.
+
+### Snowflake requirements
+
+You need `ACCOUNTADMIN` or `SYSADMIN` **during initial setup only** — to create `DATAFREY_ROLE`,
+`DATAFREY_USER`, and a network policy. After setup, DataFrey only needs `SELECT` on your schemas.
+
+### Authentication
+
+<CardGroup cols={1}>
+  <Card title="Programmatic Access Token (PAT)" icon="key" href="/databases/snowflake">
+    Recommended. Scoped to `DATAFREY_ROLE`, generated in a Snowflake worksheet. See the Snowflake
+    setup page for the SQL.
+  </Card>
+</CardGroup>
+
+<Warning>
+  Snowflake PATs expire after **180 days**. An expired PAT breaks all queries until you replace it.
+  Regenerate the token before it expires — the [Snowflake setup page](/databases/snowflake) has the SQL.
+</Warning>
+
+## MCP server & AI clients
+
+<CardGroup cols={3}>
+  <Card title="Claude Code" icon="terminal" href="/plugins/claude-code">
+    Via the [DataFrey plugin](/plugins/claude-code) (`datafrey-ai/datafrey`) or `datafrey client claude`.
+  </Card>
+  <Card title="Cursor" icon="arrow-pointer" href="/mcp/setup">
+    Run `datafrey client cursor` to configure automatically.
+  </Card>
+  <Card title="Any MCP-compatible client" icon="plug" href="/mcp/setup">
+    Run `datafrey client mcp` to print the JSON config block, then paste it into your client's MCP settings.
+  </Card>
+</CardGroup>
+
+## Authentication
+
+These limits apply to your DataFrey login session, not Snowflake credentials.
+
+| Constraint | Value |
+|-----------|-------|
+| Device code window | 15 min to complete browser login |
+| `datafrey db connect` freshness | session must be ≤ 5 minutes old |
+
+<Tip>
+  If `datafrey db connect` prompts you to log in again, your session is older than 5 minutes.
+  Complete the login flow and the connection setup resumes automatically.
+</Tip>
+
+## CLI
+
+- **Python 3.13 or later** — required for all packages
+- Install with `pip install datafrey` or `uv tool install datafrey`
+
+Auth tokens are stored in your OS secure keychain — no plain-text fallback.
+
+<CardGroup cols={3}>
+  <Card title="macOS" icon="apple">
+    macOS Keychain
+  </Card>
+  <Card title="Linux" icon="linux">
+    GNOME Keyring or KWallet — must be installed and unlocked before you run the CLI.
+  </Card>
+  <Card title="Windows" icon="windows">
+    Windows Credential Locker
+  </Card>
+</CardGroup>
+
+<Warning>
+  On Linux, if no keyring daemon is running, the CLI exits with an error. Install and unlock
+  GNOME Keyring or KWallet before using DataFrey.
+</Warning>
