@@ -1,205 +1,79 @@
 ---
 title: "Quickstart"
-description: "Install DataFrey, connect a Snowflake database, configure MCP, and run your first natural language query."
+description: "Install DataFrey, connect Snowflake, and query your database from Claude Code."
 ---
 
-## Prerequisites
+<Steps>
+  <Step title="Install CLI">
+    <CodeGroup>
+    ```bash pip
+    pip install datafrey
+    ```
+    ```bash uv
+    uv tool install datafrey
+    ```
+    </CodeGroup>
 
-- Python 3.13 or later
-- A Snowflake account with `ACCOUNTADMIN` or `SYSADMIN` role access (to create users and roles)
-- One of: Claude Code or Cursor
-
-## Step 1: Install the CLI
-
-<CodeGroup>
-
-```bash pip
-pip install datafrey
-```
-
-```bash uv
-uv tool install datafrey
-```
-
-</CodeGroup>
-
-Verify the install:
-
-```bash
-datafrey --version
-```
-
-## Step 2: Log in
-
-```bash
-datafrey login
-```
-
-This opens a browser window for OAuth authentication. After you authenticate, your tokens are stored in your OS keychain (macOS Keychain, Linux Secret Service, or Windows Credential Manager).
-
-`login` then offers to walk you through database connection and MCP setup — you can follow the prompts or run those steps separately at any time.
-
-<Tip>
-  To skip the browser and get a device code instead, run `datafrey login --no-browser`.
-</Tip>
-
-## Step 3: Connect your Snowflake database
-
-If you didn't connect a database during `login`, run:
-
-```bash
-datafrey db connect
-```
-
-The interactive flow has four stages:
-
-### 3a. Choose authentication method
-
-DataFrey currently supports **Programmatic Access Token (PAT)** for Snowflake authentication.
-
-### 3b. Provide database and warehouse names
-
-```
-To list your databases: SHOW DATABASES;
-Database name: MY_DATABASE
-
-To list your warehouses: SHOW WAREHOUSES;
-Warehouse name: COMPUTE_WH
-```
-
-### 3c. Run the setup SQL in Snowflake
-
-The CLI generates a SQL block tailored to your choices and displays it. Copy it and run it in your Snowflake worksheet (as `ACCOUNTADMIN` or `SYSADMIN`).
-
-<AccordionGroup>
-  <Accordion title="PAT setup SQL (example)">
-    ```sql
-    CREATE ROLE IF NOT EXISTS DATAFREY_ROLE;
-
-    GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE DATAFREY_ROLE;
-    GRANT USAGE ON DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Existing objects
-    GRANT USAGE ON ALL SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON ALL VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    -- Future objects
-    GRANT USAGE ON FUTURE SCHEMAS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE TABLES IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-    GRANT SELECT ON FUTURE VIEWS IN DATABASE MY_DATABASE TO ROLE DATAFREY_ROLE;
-
-    CREATE USER IF NOT EXISTS DATAFREY_USER
-      DEFAULT_ROLE = DATAFREY_ROLE
-      DEFAULT_WAREHOUSE = COMPUTE_WH;
-    GRANT ROLE DATAFREY_ROLE TO USER DATAFREY_USER;
-
-    CREATE OR REPLACE NETWORK POLICY DATAFREY_NETWORK_POLICY
-      ALLOWED_IP_LIST = ('3.229.236.29');
-    ALTER USER DATAFREY_USER SET NETWORK_POLICY = DATAFREY_NETWORK_POLICY;
-
-    -- Run this last. Copy the token from the result — it won't be shown again.
-    ALTER USER DATAFREY_USER ADD PROGRAMMATIC ACCESS TOKEN DATAFREY_PAT
-      ROLE_RESTRICTION = 'DATAFREY_ROLE'
-      DAYS_TO_EXPIRY = 180;
+    ```bash
+    datafrey
     ```
 
-    After running the last statement, copy the token value from the result. Snowflake shows it only once.
-  </Accordion>
-</AccordionGroup>
+    A browser opens for login. Use the magic link to sign up for DataFrey quickly.
+  </Step>
+  <Step title="Connect Snowflake database">
+    After login, the CLI guides you through configuring the Snowflake connection.
 
-### 3d. Provide credentials
+    <Callout icon="key" color="#FFC107" iconType="regular">Before you connect, read about [security](/reference/security). Check whether DataFrey is the right fit for you, how to control your sensitive information, and how we protect your data and credentials.</Callout>
 
-After confirming you've run the SQL, the CLI prompts for:
+    1. Enter database and warehouse
+    2. Run the generated SQL in Snowflake
+    3. Paste the PAT and account identifier
+    4. Wait for `connected` status
+    5. Confirm indexing — required for [planning](/reference/planning); read about [security vs. quality tradeoffs](/reference/security#controls-for-sensitive-data)
 
-| Prompt | Value |
-|--------|-------|
-| Access token (PAT only) | Paste the token from the last SQL result |
-| Account identifier | Run `SELECT CURRENT_ORGANIZATION_NAME() \|\| '-' \|\| CURRENT_ACCOUNT_NAME();` in Snowflake |
-| Username | `DATAFREY_USER` (default) |
-| Role | `DATAFREY_ROLE` (default) |
-| Connection name | A label for this connection (e.g. `myorg-db`) |
+    <Tip>Full walkthrough: [Snowflake setup](/databases/snowflake).</Tip>
 
-The CLI encrypts your credentials locally (AES-256-GCM + RSA-OAEP) before transmitting them. After submission, it tests the connection in the background and reports success or failure.
+  </Step>
+  <Step title="Install Claude Code plugin">
+    When prompted for an AI client, pick **Claude Code**. The CLI installs the plugin — MCP server and `/db` skill in one step.
 
-## Step 4: Set up MCP
+    <Tip>Using Cursor or another MCP client? See [AI clients](/ai-clients/overview).</Tip>
+  </Step>
+  <Step title="Run your first query">
+    ```bash
+    claude
+    ```
 
-**If you're using Claude Code**, the fastest path is the plugin:
+    Enable the MCP server.
 
-```bash
-claude plugin marketplace add datafrey-ai/datafrey
-claude plugin install datafrey@datafrey
-```
+    ```
+    /mcp enable datafrey
+    ```
 
-This sets up MCP and installs the `/datafrey:db` skill in one step. See [Claude Code Plugin](/plugins/claude-code) for details.
+    Run your first query.
+    ```
+    /db how many tables i have
+    ```
 
-**For Cursor or other clients**, run:
+    On the first query, Claude Code opens a browser for MCP OAuth.
 
-```bash
-datafrey client
-```
 
-Choose your AI client from the menu:
+  </Step>
+  <Step title="Next step">
 
-- **Claude Code** — DataFrey runs `claude mcp add` automatically
-- **Cursor** — DataFrey patches `~/.cursor/mcp.json` and prompts you to restart Cursor
-- **Custom** — Displays the JSON config block to paste manually
 
-See [Client Setup](/mcp/setup) for more detail on each client.
+  <Card
+  title="Learn how to use DataFrey"
+  icon="book-open"
+  href="/how-to-use"
+  cta="How to use"
+  arrow="true"
+>
+Get the most out of `/db` — when to use plan, how to keep the index fresh, and tips for better answers.
+</Card>
 
-## Step 5: Build the database index
 
-```bash
-datafrey index sync
-```
 
-This builds an index of your connected database used by the planning skill. The job runs in the background — check progress with `datafrey index status`. **Run this after onboarding and whenever your schema changes.**
+  </Step>
+</Steps>
 
-Without an index, planning is unavailable and complex queries may produce less accurate results. See [Database Index](/features/indexing) for details.
-
-## Step 6: Run your first query
-
-Open your AI assistant and ask something about your data.
-
-**Claude Code:**
-```
-> What tables are in my database?
-```
-
-**Cursor:**
-Start a new conversation and ask the same question. On first use, DataFrey opens a browser window for MCP authentication.
-
-The assistant calls DataFrey's `plan` tool to generate a query, then `run` to execute it, and returns the results inline.
-
----
-
-## Verify everything is working
-
-```bash
-datafrey status
-```
-
-This shows your auth status and the number of connected databases.
-
-```bash
-datafrey doctor
-```
-
-`doctor` checks your environment, keyring access, authentication state, and API connectivity — useful for diagnosing any setup issues.
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Snowflake setup (detailed)" icon="snowflake" href="/databases/snowflake">
-    PAT setup, required permissions, troubleshooting connection errors, adding multiple databases.
-  </Card>
-  <Card title="MCP configuration" icon="plug" href="/mcp/setup">
-    Manual config, multiple clients, re-running setup.
-  </Card>
-  <Card title="Database index" icon="database" href="/features/indexing">
-    How to build and refresh the index for accurate planning.
-  </Card>
-  <Card title="Planning skill" icon="wand-magic-sparkles" href="/features/planning">
-    How DataFrey automatically plans complex queries.
-  </Card>
-</CardGroup>
