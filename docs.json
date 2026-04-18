@@ -85,5 +85,11 @@
     "socials": {
       "github": "https://github.com/datafrey-ai/datafrey"
     }
+  },
+  "integrations": {
+    "posthog": {
+      "apiKey": "phc_vi6z3VS6dT4wj9DRJxHYAUhXK3o2GPHTxGa2ndJFTWv8",
+      "sessionRecording": true
+    }
   }
 }
