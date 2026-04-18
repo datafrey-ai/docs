@@ -16,38 +16,41 @@
             "group": "Getting Started",
             "pages": [
               "index",
-              "quickstart"
+              "quickstart",
+              "how-to-use"
             ]
           },
           {
-            "group": "Databases",
+            "group": "Integrations",
             "pages": [
-              "databases/snowflake"
-            ]
-          },
-          {
-            "group": "MCP Setup",
-            "pages": [
-              "mcp/setup"
-            ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "features/indexing",
-              "features/planning"
-            ]
-          },
-          {
-            "group": "Plugins",
-            "pages": [
-              "plugins/claude-code"
+              {
+                "group": "Databases",
+                "expanded": true,
+                "pages": [
+                  "databases/snowflake"
+                ]
+              },
+              {
+                "group": "AI Clients",
+                "root": "ai-clients/overview",
+                "expanded": true,
+                "pages": [
+                  "ai-clients/claude-code",
+                  "ai-clients/cursor",
+                  "ai-clients/mcp-client",
+                  "ai-clients/self-host"
+                ]
+              }
             ]
           },
           {
             "group": "Reference",
             "pages": [
-              "cli/reference"
+              "reference/how-it-works",
+              "reference/planning",
+              "reference/security",
+              "reference/limits",
+              "reference/cli"
             ]
           }
         ]
@@ -67,7 +70,7 @@
     "links": [
       {
         "label": "Support",
-        "href": "mailto:support@datafrey.ai"
+        "href": "mailto:slava+support@datafrey.ai"
       }
     ]
   },

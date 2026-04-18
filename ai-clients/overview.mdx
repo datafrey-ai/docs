@@ -1,0 +1,27 @@
+---
+title: "AI Clients"
+description: "Connect DataFrey to Claude Code, Cursor, or any other MCP-compatible AI client."
+---
+
+DataFrey works with any MCP-compatible AI client. There are two ways to connect:
+
+- **DataFrey plugin** — bundles the MCP server and the `/db` skill. Installs into Claude Code via the marketplace. Cursor picks up the plugin automatically once it's installed.
+- **MCP server only** — register `https://mcp.datafrey.ai/mcp` directly. Works in any MCP-compatible client, without the `/db` skill.
+
+Pick your client below.
+
+<Columns cols={3}>
+  <Card title="Claude Code" icon="terminal" href="/ai-clients/claude-code">
+    Install the DataFrey plugin (MCP + `/db` skill) in one command.
+  </Card>
+  <Card title="Cursor" icon="arrow-pointer" href="/ai-clients/cursor">
+    One-click MCP install via deeplink, with optional plugin for the `/db` skill.
+  </Card>
+  <Card title="Other MCP clients" icon="plug" href="/ai-clients/mcp-client">
+    Config snippet for any other MCP-compatible client.
+  </Card>
+</Columns>
+
+## Self-hosting
+
+Prefer to run the MCP server yourself? The `datafrey-mcp` package is Apache-2.0 and can run locally or on your own infrastructure — see [Self-host MCP](/ai-clients/self-host).

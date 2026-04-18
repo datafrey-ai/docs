@@ -1,0 +1,169 @@
+---
+title: "How it works"
+description: "Your database as an MCP server. Use the Claude Code plugin to query; use the CLI to manage. An agent writes SQL for complex questions. Everything hosted by DataFrey."
+---
+
+```mermaid
+flowchart LR
+    AI["AI Client (Claude Code)"]
+    CLI["DataFrey CLI"]
+
+    subgraph Plugin["Claude Plugin"]
+        Skill["/db skill"]
+        subgraph MCP["MCP Server"]
+            PlanT["/plan"]
+            RunT["/run"]
+        end
+    end
+
+    subgraph API["DataFrey API"]
+        Mgmt["Management API"]
+        PA["Plan Agent"]
+        IDX[("Index")]
+        QR["Query Runner"]
+    end
+
+    YDB[("Your database")]
+
+    AI --> Skill
+    Skill --> PlanT
+    Skill --> RunT
+    CLI --> Mgmt
+    PlanT --> PA
+    PA --> IDX
+    PA --> QR
+    IDX --> QR
+    RunT --> QR
+    QR --> YDB
+```
+
+1. You ask a question in Claude: `/db whats my ltv`. The `/db` skill picks a tool — the question is ambiguous, so it uses `/plan`.
+2. `/plan` calls the Plan Agent, which returns [a plan](/reference/planning#the-plan) and SQL. Planning relies on [the index](/reference/planning#the-index) — a precomputed summary of your database.
+3. `/run` executes SQL through the connection you configured at setup.
+
+The CLI is for management only — [connecting a database](/quickstart) and [rebuilding the Index](/reference/planning#building-the-index). Questions and queries go through the MCP server.
+
+For encryption, credential storage, and retention, see [Security](/reference/security). For how the Plan Agent works, see [Planning](/reference/planning).
+
+## Components
+
+- **[Claude Code plugin](/ai-clients/claude-code)** — a bundle of:
+  - **`/db` skill** — your entry point.
+  - **MCP server link** — a `.mcp.json` that points your client at our MCP server.
+- **MCP server** — hosted at `mcp.datafrey.ai`. A thin wrapper over the DataFrey API that exposes `/plan` and `/run`. [Self-hostable](/ai-clients/self-host).
+- **[CLI](/reference/cli)** — the `datafrey` command. A thin wrapper over the DataFrey API that handles database connections, index management, and plugin install.
+- **DataFrey API** — our cloud backend:
+  - **Management API** — credentials, database connections, and indexing.
+  - **Plan Agent** — turns a natural-language question into [a plan](/reference/planning#the-plan) and SQL. Uses [the index](/reference/planning#the-index).
+  - **Index** — a summary of your schema. Built by `datafrey index`, used by the Plan Agent. See [Planning](/reference/planning#the-index).
+  - **Query Runner** — executes SQL against your database under read-only guardrails.
+
+## Lifecycles
+
+### CLI - Setup
+
+The CLI covers auth, database credentials, and plugin install. Walkthrough: [Quickstart](/quickstart).
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant CLI
+    participant AI as AI client
+    participant DB as Your database
+    participant WO as WorkOS
+    box rgba(128, 128, 128, 0.15) DataFrey Infra
+        participant API as DataFrey API
+    end
+
+    User->>CLI: datafrey login
+    CLI->>WO: Browser auth
+    WO-->>CLI: Token
+
+    User->>CLI: datafrey db connect
+    CLI-->>User: SQL for read-only role
+    User->>DB: Run SQL
+    User->>CLI: Credentials
+    CLI->>API: Submit
+
+    User->>CLI: datafrey client
+    CLI->>AI: Install plugin
+```
+
+### CLI - Index
+
+`datafrey index` builds a server-side summary of your schema. Used by [Planning](/reference/planning).
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant CLI
+    participant DB as Your database
+    box rgba(128, 128, 128, 0.15) DataFrey Infra
+        participant API as Management API
+        participant QR as Query Runner
+        participant IDX as Index
+    end
+
+    User->>CLI: datafrey index
+    CLI->>API: index
+    API->>QR: read
+    QR->>DB: Execute (read-only)
+    DB-->>QR: Results
+    QR-->>API: Results
+    API->>IDX: Build
+    API-->>CLI: Done
+```
+
+### MCP - Plan
+
+Turns an ambiguous question into SQL. The Plan Agent reads [the index](/reference/planning#the-index) and your database to ground its answer.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Client as AI client
+    box rgba(128, 128, 128, 0.15) DataFrey Infra
+        participant MCP as MCP server
+        participant PA as Plan Agent
+        participant IDX as Index
+        participant QR as Query Runner
+    end
+    participant DB as Your database
+
+    User->>Client: Ask question
+    Client->>MCP: plan(prompt)
+    MCP->>PA: plan
+    PA->>IDX: Pull
+    IDX-->>PA: Results
+    PA->>QR: Query
+    QR->>DB: Execute (read-only)
+    DB-->>QR: Rows
+    QR-->>PA: Rows
+    PA-->>MCP: Plan + SQL
+    MCP-->>Client: Plan + SQL
+    Client->>User: Show plan and SQL
+```
+
+### MCP - Run
+
+Passes your SQL through to your database.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Client as AI client
+    box rgba(128, 128, 128, 0.15) DataFrey Infra
+        participant MCP as MCP server
+        participant QR as Query Runner
+    end
+    participant DB as Your database
+
+    User->>Client: Approve
+    Client->>MCP: run(code)
+    MCP->>QR: run
+    QR->>DB: Execute (read-only, row-limited)
+    DB-->>QR: Rows
+    QR-->>MCP: Output
+    MCP-->>Client: Output
+    Client->>User: Result
+```

@@ -1,64 +1,29 @@
 ---
 title: "Introduction"
-description: "DataFrey connects your databases to AI assistants via MCP. Install the CLI, connect your database once, and query it in natural language from Claude Code, Claude Desktop, or Cursor."
+description: "Connect your database to AI. Ask your database in natural language."
 ---
 
-## What is DataFrey?
+DataFrey is an MCP server for your database.
 
-DataFrey is a CLI tool that sets up a secure [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for your databases. Once configured, any MCP-compatible AI assistant can read and query your database using natural language — without writing SQL yourself.
+- **Vibecode SQL.** Ask, clean, and transform your data in Claude Code.
+- **5 min setup.** Connect [Snowflake](/databases/snowflake) and install the [Claude Code plugin](/ai-clients/claude-code) using the CLI.
+- **Understands your data.** Solve complex problems using the [planning agent](/how-to-use#3-use-planning-for-complex-questions).
 
-```bash
-pip install datafrey
-datafrey login
+
+```bash Setup CLI
+pip install datafrey && datafrey
+```
+```markdown Use in Claude Code
+/db top 10 customers by revenue
 ```
 
-The `login` command handles everything: authentication, database connection, and MCP registration in one guided flow.
-
-## How it works
-
-<Steps>
-  <Step title="Connect your database">
-    Run `datafrey db connect`. The CLI generates the required setup SQL, walks you through running it in Snowflake, then collects and encrypts your credentials client-side before anything leaves your machine.
-  </Step>
-  <Step title="Configure your AI client">
-    Run `datafrey mcp setup`. DataFrey registers itself as an MCP server in Claude Code, Claude Desktop, or Cursor — no manual JSON editing needed.
-  </Step>
-  <Step title="Query in plain English">
-    Ask your AI assistant about your data. The MCP server translates your question to SQL, runs it against your database, and returns the results directly in the chat.
-  </Step>
-</Steps>
-
-## Security model
-
-**Credentials are encrypted before transmission.** The CLI encrypts your database credentials using AES-256-GCM with an RSA-OAEP-wrapped key fetched from the server. The server stores only the encrypted blob and can decrypt it only when executing a query — and only for your account, validated via your JWT identity.
-
-**Auth tokens live in your OS keychain.** DataFrey stores tokens in macOS Keychain, Linux Secret Service, or Windows Credential Manager. Nothing is written to disk in plaintext.
-
-**MCP authentication is automatic.** On first tool use, your AI client opens a browser window for OAuth. Subsequent requests use refreshed tokens in the background.
-
-## Supported databases
-
-| Database | Status |
-|----------|--------|
-| Snowflake | Available |
-| PostgreSQL | Coming soon |
-
-## Next steps
+## Get started
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Install, connect Snowflake, and run your first query in under 10 minutes.
+  <Card title="Try it out" icon="rocket" href="/quickstart">
+    Quickstart with CLI. Ask your Snowflake database in Claude in 5 mins.
   </Card>
-  <Card title="Snowflake setup" icon="snowflake" href="/databases/snowflake">
-    Full Snowflake credential and permissions guide.
-  </Card>
-  <Card title="Claude Code Plugin" icon="puzzle-piece" href="/plugins/claude-code">
-    Install the plugin from the marketplace — sets up MCP and /db in one step.
-  </Card>
-  <Card title="MCP configuration" icon="plug" href="/mcp/setup">
-    Configure MCP for Claude Code, Claude Desktop, or Cursor.
-  </Card>
-  <Card title="CLI reference" icon="terminal" href="/cli/reference">
-    All commands and flags.
+  <Card title="Learn what you can do" icon="wand-magic-sparkles" href="/how-to-use">
+    See how to write SQL faster and ask, clean, and document data with DataFrey.
   </Card>
 </CardGroup>

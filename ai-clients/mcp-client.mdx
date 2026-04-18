@@ -1,0 +1,32 @@
+---
+title: "Other MCP Clients"
+description: "Register DataFrey as an MCP server in any MCP-compatible client."
+---
+
+On your first `datafrey` run, the CLI asks which AI client you want to connect — pick **MCP (Custom)**. To reprint the config later:
+
+```bash
+datafrey client mcp
+```
+
+Paste the printed JSON into your client's MCP settings.
+
+## The config
+
+`datafrey client mcp` prints this block and copies it to your clipboard:
+
+```json
+{
+  "mcpServers": {
+    "datafrey": {
+      "url": "https://mcp.datafrey.ai/mcp"
+    }
+  }
+}
+```
+
+DataFrey exposes the MCP server at `https://mcp.datafrey.ai/mcp`. Any MCP-compatible client can call its `plan` and `run` tools.
+
+## Authentication
+
+On first MCP tool call, the server returns an auth URL. Your client opens it (or shows it); complete OAuth in the browser. Tokens refresh automatically.

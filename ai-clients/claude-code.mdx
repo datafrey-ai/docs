@@ -1,0 +1,34 @@
+---
+title: "Claude Code"
+description: "Install DataFrey as a Claude Code plugin — MCP server and the /db skill."
+---
+
+On your first `datafrey` run, the CLI asks which AI client you want to connect — pick Claude Code. To install (or reinstall) later:
+
+```bash
+datafrey client claude
+```
+
+Start `claude`, run `/mcp enable datafrey`, and use `/db` to query your database:
+
+```
+/db how many tables i have
+```
+
+On first `/db` use, Claude Code opens your browser for OAuth. Tokens refresh automatically.
+
+## What gets installed
+
+- **MCP server** — connects Claude Code to `https://mcp.datafrey.ai/mcp`
+- **`/db` skill**
+
+`datafrey client claude` runs these two marketplace commands:
+
+```bash
+claude plugin marketplace add datafrey-ai/datafrey
+claude plugin install datafrey@datafrey
+```
+
+## Plugin source
+
+Source: [datafrey-ai/datafrey/plugins/claude-code](https://github.com/datafrey-ai/datafrey/tree/main/plugins/claude-code). The same plugin is used for Cursor.
